@@ -8,6 +8,7 @@ Each step requires a separate plan and explicit approval.
 | 1 | Lay out and wrap English text on plain paper with a temporary font | Complete |
 | 2 | Define glyph types, store glyphs in IndexedDB and render dummy samples | Complete |
 | 3 | Print a glyph sheet, import a photo locally, align it, crop variants and remove the background | Complete |
+| 3.5 | Import eight ordered rows from unprinted paper with OpenCV.js and correct individual crops | Complete |
 | 4 | Normalize glyph size and baseline | Pending |
 | 5 | Add seeded naturalization and sliders for ink darkness, vertical jitter, rotation, scale, line slant and spacing | Pending |
 | 6 | Add lined, grid and plain paper backgrounds and final effects | Pending |
@@ -69,6 +70,38 @@ PNGs and their metrics are saved in IndexedDB. Clear browser site data only
 if you intend to lose the stored handwriting. Strong shadows, page curvature
 and imprecise alignment can leave artifacts. Samples use one fixed paper
 scale until step 4.
+
+## Step 3.5 verification
+
+1. Choose **Add handwriting → Plain paper**. Copy these rows onto plain white
+   portrait paper in dark ink. Separate characters by about 1 cm, keep the
+   rows distinct and leave a margin around the writing.
+
+   ```text
+   A B C D E F G H I J
+   K L M N O P Q R S T
+   U V W X Y Z
+   a b c d e f g h i j
+   k l m n o p q r s t
+   u v w x y z
+   0 1 2 3 4 5 6 7 8 9
+   . , ! ? : ; ' " - +
+   ```
+
+2. Photograph the whole page upright against a darker background. Choose the
+   photo and verify all four rings, moving them to the paper corners if needed.
+3. Choose a sample slot and **Extract characters**. Check all 72 labels. The
+   app assigns characters by position in each row. It cannot recognize
+   arbitrary text or detect swapped characters. Count mismatches trigger a
+   warning. Connected letters and uneven spacing may shift subsequent labels.
+4. Test **Skip** and then **+ Add**. Drag a rectangle around the letter on
+   the corrected page, including its dots. Confirm with **Use selection**.
+   Save and check the preview after reloading. Only confirmed crops replace
+   records for the selected slot. Use a separate browser profile for tests.
+5. Run `pnpm test` and `pnpm build`. The OpenCV integration test uses a
+   synthetic tilted page with uneven lighting. Physical photos still need
+   evaluation. The OpenCV runtime loads from the app origin on demand for
+   plain-paper photos. Image processing and storage remain local.
 
 ## Continuous integration and deployment
 

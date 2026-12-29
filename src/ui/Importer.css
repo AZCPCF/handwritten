@@ -78,3 +78,35 @@ button:disabled { opacity: .6; cursor: default }
   .importer, .workspace { display: block; padding: 0; min-height: 0; background: white }
   .sheet { display: block; width: 210mm; height: 296.9mm; box-shadow: none }
 }
+.paper-mode { display: flex; padding: 4px; background: #edf3ef; border-radius: 12px }
+.paper-mode button { margin: 0; padding: 10px 4px; background: none; border: 0; color: #536961 }
+.paper-mode [aria-pressed=true] { color: #125949; background: white; box-shadow: 0 1px 5px #163f3322 }
+.writing-guide {
+  width: min(100%, 560px);
+  padding: 6% 4%;
+  background: white;
+  box-shadow: 0 6px 24px #19322819;
+  color: #183474;
+}
+.writing-guide small { color: var(--accent); letter-spacing: 1px; margin-left: 2% }
+.writing-guide div {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  text-align: center;
+  font: clamp(18px, 2.4vw, 29px)/2.1 monospace;
+  border-bottom: 1px dashed #d2dfd8;
+}
+.writing-guide div:first-of-type, .writing-guide div:nth-of-type(3n+1) { margin-top: 18px }
+.plain-tiles > div { background: white; border-radius: 9px; overflow: hidden }
+.plain-tiles button { width: 100%; text-align: center; border: none; border-radius: 0 }
+.plain-tiles button + button { font-size: 12px; color: #506961; border-top: 1px solid #e6eeea }
+.plain-tiles canvas, .plain-tiles span {
+  display: block; width: 100%; height: 58px; object-fit: contain; margin: 6px 0 0;
+  box-shadow: none; font-size: 12px; line-height: 58px;
+}
+.recrop { width: min(100%, 45dvh); text-align: center }
+.recrop strong { font-size: 22px; color: var(--accent) }
+.ink-map { position: relative; margin-bottom: 16px }
+.ink-map canvas { width: 100%; margin: 0; cursor: crosshair; touch-action: none }
+.ink-map div { position: absolute; pointer-events: none; outline: 2px solid var(--accent); background: #15876920 }
+.recrop button { margin: 3px }
