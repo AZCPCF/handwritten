@@ -13,7 +13,12 @@ Each step requires a separate plan and explicit approval.
 | 5 | Add seeded naturalization and sliders for ink darkness, vertical jitter, rotation, scale, line slant and spacing | Complete |
 | 6 | Add plain, lined, grid, cream and spiral notebook paper, lighting, texture and ink controls | Complete |
 | 7 | Paginate text and download A4 PDF, PNG and ZIP files locally | Complete |
-| 8 | Support Persian isolated, initial, medial and final forms, RTL and mixed bidirectional text | Pending |
+| 8.1 | Persian contextual forms, RTL and mixed layout with a temporary font | Complete |
+| 8.2 | Collect Persian handwriting from unprinted paper | Pending |
+| 8.3 | Extract and correct Persian glyphs and connection points | Pending |
+| 8.4 | Connect handwritten letters and naturalize words | Pending |
+| 8.5 | Integrate Persian handwriting with paper, export and UI | Pending |
+| 8.6 | Verify Persian handwriting and mixed documents | Pending |
 | 9 | Explore an agent that adjusts render settings from a text description | Optional, pending |
 
 ## Step 0 verification
@@ -189,6 +194,29 @@ scale until step 4.
    to the document size. Use a single page or lower DPI on small devices.
 5. Check the dialog on a narrow screen. Run `pnpm test` and
    `pnpm build --base=/handwritten/`.
+
+## Step 8.1 verification
+
+- Paste the following as separate paragraphs. The first two start on the
+  right and the third starts on the left. Check the vowel marks, half-space,
+  punctuation, clock time, Western digits and English labels.
+
+  ```text
+  صبحِ پنج‌شنبه، ساعت ۸:۳۰ از خانه بیرون آمدم.
+  لطفاً فایل Sketch (version 2.1) را پیش از جلسه باز کنید.
+  Workshop 02 — شنبه، ساعت ۱۴:۳۰ — Room B12
+  ```
+
+- Repeat the second sentence until it wraps across pages. Check that the
+  paragraph retains its direction and numbers keep their internal order.
+  The first nonempty line sets the paper margin side on each page.
+- bidi-js resolves paragraph levels and line order. Canvas shapes logical
+  runs with a local temporary font. Font availability affects metrics.
+  Isolated, initial, medial and final forms are tracked for Persian letters.
+  Mixed paragraphs use the temporary font throughout. English-only
+  paragraphs continue to use saved glyphs and naturalization. No Persian
+  handwriting samples are needed at this step.
+- Run `pnpm test` and `pnpm build --base=/handwritten/`.
 
 ## Continuous integration and deployment
 

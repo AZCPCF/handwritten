@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { canvasMeasure, type Measure } from '../engine/persian'
 import { loadGlyphs } from './sampleGlyphs'
 import { PaperPanel } from './PaperPanel'
 import { paperDefaults } from '../engine/paper'
@@ -35,13 +36,15 @@ export function App() {
   const [showPaper, setShowPaper] = useState(true)
   const renderer = useRef<ReturnType<typeof createPageRenderer> | null>(null)
   const [text, setText] = useState(sample)
+  const [measure, setMeasure] = useState<Measure>()
   const [glyphs, setGlyphs] = useState<GlyphMap>()
   const [index, setIndex] = useState(0)
   const job = useMemo(() => {
-    if (!glyphs) return null
+    if (!glyphs || !measure) return null
     const layout = { ...page, lineHeight: paper.lineHeight }
-    return { sheets: paginate(text, layout, glyphs, config), page: layout, paper, config }
-  }, [text, glyphs, config, paper])
+    const sheets = paginate(text, layout, glyphs, config, measure)
+    return { sheets, page: layout, paper, config }
+  }, [text, glyphs, config, paper, measure])
   const countPages = job?.sheets.length ?? 1
   const current = Math.min(index, countPages - 1)
   useEffect(() => { if (index !== current) setIndex(current) }, [index, current])
@@ -49,6 +52,12 @@ export function App() {
   const canvas = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    const metrics = document.createElement('canvas').getContext('2d')
+    if (!metrics) {
+      setFailed(true)
+      return
+    }
+    setMeasure(() => canvasMeasure(metrics, page.fontSize))
     let disposed = false
     let loaded: GlyphMap | undefined
     const release = () => loaded?.forEach(glyph => glyph.image.close())
@@ -116,7 +125,7 @@ export function App() {
           <button className="primary" onClick={() => setImporting(true)}>Add handwriting</button>
           </div>
           {count > 0 && <small role="status">Saved {count} characters on this device.</small>}
-          <textarea id="text" value={text} placeholder="Type your text here…"
+          <textarea id="text" dir="auto" value={text} placeholder="Type your text here…"
             onChange={(event) => setText(event.target.value)} />
           <div className="settings">
             <div className="settings-nav" role="group" aria-label="Preview settings">
