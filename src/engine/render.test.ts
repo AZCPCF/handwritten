@@ -20,7 +20,7 @@ function render(text: string, records: Glyph<ImageBitmap>[], direction: 'ltr' | 
   const drawImage = vi.fn()
   const ctx = { save() {}, restore() {}, fillRect() {}, drawImage }
   renderPage(ctx as unknown as CanvasRenderingContext2D, text, { ...page, direction }, glyphs)
-  return drawImage.mock.calls
+  return drawImage.mock.calls.map(call => call.slice(0, 3))
 }
 
 test('wraps by advance width and aligns different image baselines', () => {
@@ -44,4 +44,13 @@ test('advances from the configured start edge and respects empty lines', () => {
   expect(render('aa\n\na', [a], 'rtl')).toEqual([
     [a.image, 16, 9], [a.image, 8, 9], [a.image, 16, 49],
   ])
+})
+
+test('prefers the lowest handwritten variant over temporary glyphs in any order', () => {
+  const first = { ...sample('A', 9), source: 'sheet' as const, variant: 1 }
+  const second = { ...first, variant: 2, advanceWidth: 11 }
+  const dummy = sample('A', 5)
+  for (const records of [[first, dummy, second], [second, first, dummy]]) {
+    expect(render('AA', records)[1][1]).toBe(13)
+  }
 })

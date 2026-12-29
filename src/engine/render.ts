@@ -1,5 +1,5 @@
 import { layoutText } from './layout'
-import { glyphKey, type Glyph, type PageConfig } from './types'
+import type { Glyph, PageConfig } from './types'
 
 export type GlyphMap = ReadonlyMap<string, Glyph<ImageBitmap>>
 
@@ -10,8 +10,17 @@ export function renderPage(
   glyphs: GlyphMap,
 ) {
   const { width, height, margin, fontSize, lineHeight, direction } = page
-  const lookup = (character: string) =>
-    glyphs.get(glyphKey({ character, form: 'isolated', variant: 0 }))
+  // Prefer the first available handwritten sample until seeded selection is added.
+  const selected = new Map<string, Glyph<ImageBitmap>>()
+  for (const glyph of glyphs.values()) {
+    if (glyph.form !== 'isolated') continue
+    const previous = selected.get(glyph.character)
+    if (!previous || (glyph.source === 'sheet' && previous.source !== 'sheet') ||
+        (previous.source === glyph.source && glyph.variant < previous.variant)) {
+      selected.set(glyph.character, glyph)
+    }
+  }
+  const lookup = (character: string) => selected.get(character)
   const fallback = lookup('?')
   const resolve = (char: string) => lookup(char) ?? fallback
   const measure = (value: string) => {
@@ -32,7 +41,7 @@ export function renderPage(
       const glyph = resolve(char)
       if (!glyph) continue
       if (rtl) x -= glyph.advanceWidth
-      ctx.drawImage(glyph.image, x + glyph.offsetX, baseline - glyph.baseline)
+      ctx.drawImage(glyph.image, x + glyph.offsetX, baseline - glyph.baseline, glyph.width, glyph.height)
       if (!rtl) x += glyph.advanceWidth
     }
   })

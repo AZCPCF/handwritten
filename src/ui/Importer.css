@@ -1,0 +1,80 @@
+[hidden] { display: none !important }
+button, select {
+  font: 600 14px Arial, sans-serif;
+  color: #155e50;
+  border: 1px solid #b6cdc6;
+  background: white;
+  padding: 11px 16px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+button:hover { background: #e6f4ee }
+.primary { background: var(--accent); color: white; border-color: var(--accent) }
+.primary:hover { background: #10584a }
+button:disabled { opacity: .6; cursor: default }
+.editor small { margin-top: 16px; color: var(--accent) }
+.importer {
+  display: grid;
+  grid-template-columns: minmax(320px, 34%) 1fr;
+  min-height: calc(100dvh - var(--header));
+}
+.instructions { padding: 30px var(--gap); align-self: start; position: sticky; top: 0 }
+.instructions small { display: block; color: var(--accent); font-weight: bold; letter-spacing: 1px }
+.instructions h2 { display: block; height: auto; font: bold 32px Georgia, serif; margin: 12px 0 }
+.instructions h2::before { display: none }
+.instructions p { line-height: 1.6; margin: 18px 0; color: #415e55 }
+.instructions .note { font-size: 13px }
+.instructions [role=alert] { color: #a73221 }
+.instructions button { width: 100%; margin-bottom: 10px }
+.instructions .back { border: none; padding-left: 0; text-align: left; margin-bottom: 32px }
+.instructions label { height: auto; justify-content: space-between }
+.workspace {
+  background: #edf3ef;
+  padding: 34px;
+  display: grid;
+  place-items: center;
+}
+.sheet, .alignment {
+  width: min(100%, 53dvh);
+  background: white;
+  box-shadow: 0 6px 24px #19322819;
+  fill: black;
+  stroke: none;
+}
+.alignment { position: relative }
+.alignment canvas { width: 100%; margin: 0; box-shadow: none }
+.alignment svg { position: absolute; inset: 0; width: 100%; pointer-events: none }
+.alignment polygon { stroke: #08bf9b; stroke-width: 2; vector-effect: non-scaling-stroke }
+.handle, .handle:hover {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  border: 3px solid #08bf9b;
+  box-shadow: 0 0 0 1px #134d42;
+  background: transparent;
+  touch-action: none;
+  border-radius: 50%;
+  cursor: grab;
+}
+.handle::after { content: ''; display: block; margin: auto; width: 4px; height: 4px; background: #19f6bf; border-radius: 50% }
+.tiles { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px }
+.tiles button { padding: 7px; text-align: left }
+.tiles img { display: block; max-width: 100%; height: 58px; object-fit: contain; margin: auto }
+.tiles [aria-pressed=false] { opacity: .45; border: 1px dashed #647d76 }
+.tiles [aria-pressed=false] b::after { content: ' Skip'; font-size: 11px }
+@media (max-width: 760px) {
+  .importer { display: block }
+  .instructions { position: static; padding: 16px 20px }
+  .instructions .back { margin: 0 0 12px }
+  .workspace { padding: 22px }
+  .editor .primary { padding: 9px 10px; font-size: 13px }
+  .editor textarea { min-height: 0 }
+}
+@page { size: A4 portrait; margin: 0 }
+@media print {
+  body:has(.sheet) header, .instructions { display: none }
+  .importer, .workspace { display: block; padding: 0; min-height: 0; background: white }
+  .sheet { display: block; width: 210mm; height: 296.9mm; box-shadow: none }
+}

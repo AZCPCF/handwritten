@@ -3,6 +3,7 @@ import { loadGlyphs } from './sampleGlyphs'
 import { renderPage, type GlyphMap } from '../engine/render'
 import type { PageConfig } from '../engine/types'
 import './App.css'
+import { Importer } from './Importer'
 
 const page: PageConfig = {
   width: 794, height: 1123, margin: 60, fontFamily: 'Georgia, serif',
@@ -21,6 +22,9 @@ With love,
 Sam`
 
 export function App() {
+  const [importing, setImporting] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const [count, setCount] = useState(0)
   const [text, setText] = useState(sample)
   const [glyphs, setGlyphs] = useState<GlyphMap>()
   const [failed, setFailed] = useState(false)
@@ -30,6 +34,7 @@ export function App() {
     let disposed = false
     let loaded: GlyphMap | undefined
     const release = () => loaded?.forEach(glyph => glyph.image.close())
+    setFailed(false)
     loadGlyphs(page).then(result => {
       loaded = result
       if (disposed) release()
@@ -41,7 +46,7 @@ export function App() {
       disposed = true
       release()
     }
-  }, [])
+  }, [revision])
 
   useEffect(() => {
     const context = canvas.current?.getContext('2d')
@@ -66,14 +71,24 @@ export function App() {
           Runs locally in your browser
         </span>
       </header>
-      <main>
+      {importing && <Importer close={() => setImporting(false)} saved={total => {
+        setCount(total)
+        setImporting(false)
+        setGlyphs(undefined)
+        setRevision(value => value + 1)
+      }} />}
+      <main hidden={importing}>
         <section className="editor">
+          <div className="bar">
           <label htmlFor="text">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 20l1-5L17 3a2.83 2.83 0 0 1 4 4L9 19zM14 6l4 4M13 20h8" />
             </svg>
             Your text
           </label>
+          <button className="primary" onClick={() => setImporting(true)}>Add handwriting</button>
+          </div>
+          {count > 0 && <small role="status">Saved {count} characters on this device.</small>}
           <textarea id="text" value={text} placeholder="Type your text here…"
             onChange={(event) => setText(event.target.value)} />
         </section>

@@ -7,7 +7,7 @@ Each step requires a separate plan and explicit approval.
 | 0 | Set up Vite, React, strict TypeScript, pnpm, Vitest, directories, commit script, ignore rules and docs | Complete |
 | 1 | Lay out and wrap English text on plain paper with a temporary font | Complete |
 | 2 | Define glyph types, store glyphs in IndexedDB and render dummy samples | Complete |
-| 3 | Print a glyph sheet, import a photo locally, align it, crop variants and remove the background | Pending |
+| 3 | Print a glyph sheet, import a photo locally, align it, crop variants and remove the background | Complete |
 | 4 | Normalize glyph size and baseline | Pending |
 | 5 | Add seeded naturalization and sliders for ink darkness, vertical jitter, rotation, scale, line slant and spacing | Pending |
 | 6 | Add lined, grid and plain paper backgrounds and final effects | Pending |
@@ -45,6 +45,30 @@ Each step requires a separate plan and explicit approval.
 - Reload. The editor resets to the sample letter, while existing glyphs are
   reused. Local development and GitHub Pages have separate browser storage.
 - Run `pnpm test` and `pnpm build` to check layout, rendering and types.
+
+## Step 3 verification
+
+1. Select **Add handwriting** and **Print A4 sheet**. Use A4 portrait at 100%
+   with headers and footers off. Print up to three copies. There are 101
+   cells because spaces retain their original advance without ink.
+2. Fill a few cells below their labels with black or dark blue ink. Keep
+   letters inside the boxes and leave some cells blank. Photograph the flat
+   sheet upright in even light with all four markers visible.
+3. Use **Choose photo** and center each ring on its matching black square.
+   Drag or use arrow keys (Shift for larger increments). Pick sample 1, 2
+   or 3, then select **Extract characters**.
+4. Inspect the results. Toggle unwanted tiles off or go back to adjust the
+   alignment. Printing, alignment and review do not modify stored glyphs.
+5. Save and type the letters in the editor. Reload and verify the saved
+   samples persist. Only selected characters in the chosen slot are replaced.
+   The lowest numbered handwritten slot wins. Others remain available for
+   later variation. Repeat with a different slot for each additional copy.
+
+The original photo stays in memory during import. Only selected transparent
+PNGs and their metrics are saved in IndexedDB. Clear browser site data only
+if you intend to lose the stored handwriting. Strong shadows, page curvature
+and imprecise alignment can leave artifacts. Samples use one fixed paper
+scale until step 4.
 
 ## Continuous integration and deployment
 

@@ -15,6 +15,7 @@ export interface GlyphId {
 }
 
 export interface Glyph<Image = Blob> extends GlyphId {
+  source?: 'sheet'
   image: Image
   width: number
   height: number

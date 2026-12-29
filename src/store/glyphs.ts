@@ -46,6 +46,12 @@ class GlyphStore {
     return this.run('readwrite', store => { store.put(glyph) })
   }
 
+  putAll(glyphs: Glyph[]) {
+    return this.run('readwrite', store => {
+      for (const glyph of glyphs) store.put(glyph)
+    })
+  }
+
   delete({ character, form, variant }: GlyphId) {
     return this.run('readwrite', store => { store.delete([character, form, variant]) })
   }
