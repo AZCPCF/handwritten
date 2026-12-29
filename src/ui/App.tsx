@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadGlyphs } from './sampleGlyphs'
 import { PaperPanel } from './PaperPanel'
 import { paperDefaults } from '../engine/paper'
-import { createPageRenderer, type GlyphMap } from '../engine/render'
+import { createPageRenderer, paginate, type GlyphMap } from '../engine/render'
 import type { PageConfig } from '../engine/types'
 import './App.css'
 import { defaults } from '../engine/naturalize'
 import { NaturalizePanel } from './NaturalizePanel'
+import { Download } from './Download'
 import { Importer } from './Importer'
 
 const page: PageConfig = {
@@ -35,6 +36,15 @@ export function App() {
   const renderer = useRef<ReturnType<typeof createPageRenderer> | null>(null)
   const [text, setText] = useState(sample)
   const [glyphs, setGlyphs] = useState<GlyphMap>()
+  const [index, setIndex] = useState(0)
+  const job = useMemo(() => {
+    if (!glyphs) return null
+    const layout = { ...page, lineHeight: paper.lineHeight }
+    return { sheets: paginate(text, layout, glyphs, config), page: layout, paper, config }
+  }, [text, glyphs, config, paper])
+  const countPages = job?.sheets.length ?? 1
+  const current = Math.min(index, countPages - 1)
+  useEffect(() => { if (index !== current) setIndex(current) }, [index, current])
   const [failed, setFailed] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
 
@@ -57,7 +67,7 @@ export function App() {
   }, [revision])
 
   useEffect(() => {
-    if (!glyphs) return
+    if (!job) return
     // Keep the raster path consistent across canvas readbacks.
     const options: CanvasRenderingContext2DSettings = { willReadFrequently: true }
     const context = canvas.current?.getContext('2d', options)
@@ -66,9 +76,9 @@ export function App() {
       const ink = document.createElement('canvas').getContext('2d', options)
       if (background && ink) renderer.current = createPageRenderer(background, ink)
     }
-    if (context && renderer.current) renderer.current(context, text, page, glyphs, config, paper)
+    if (context && renderer.current) renderer.current(context, job.sheets[current], job.page, job.config, job.paper)
     else setFailed(true)
-  }, [text, glyphs, config, paper])
+  }, [job, current])
 
   return (
     <>
@@ -120,11 +130,17 @@ export function App() {
         <section className="preview">
           <div className="bar">
             <h2>Live preview</h2>
+            <Download job={job} current={current} />
+          </div>
+          <div className="pages">
             <span>A4 · {paper.style} · {paper.ink} ink</span>
+            <button aria-label="Previous page" disabled={!current} onClick={() => setIndex(current - 1)}>‹</button>
+            <output>Page {current + 1} of {countPages}</output>
+            <button aria-label="Next page" disabled={current + 1 >= countPages} onClick={() => setIndex(current + 1)}>›</button>
           </div>
           {failed && <p role="alert">Could not load glyphs. Check browser storage and reload.</p>}
           <canvas ref={canvas} width={page.width} height={page.height}
-            aria-label="First page preview" />
+            aria-label={`Page ${current + 1} preview`} />
         </section>
       </main>
     </>

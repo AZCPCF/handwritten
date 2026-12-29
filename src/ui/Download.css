@@ -1,0 +1,31 @@
+.preview .download { display: flex; align-items: center; gap: 7px; padding: 9px 13px }
+.download svg { width: 17px; stroke: currentColor }
+.pages { display: flex; align-items: center; font-size: 13px; color: #45635c; gap: 10px; margin-top: 12px }
+.pages span { margin-right: auto }
+.pages button { padding: 2px 9px; font-size: 18px }
+.preview canvas { margin-top: 12px }
+.preview dialog {
+  width: min(390px, 94vw);
+  padding: 26px;
+  border: none;
+  border-radius: 16px;
+  color: #203632;
+  box-shadow: 0 14px 80px #102e2840;
+}
+.preview dialog::backdrop { background: #102e2870 }
+.preview h3 { margin: 0 0 22px; font: bold 23px Georgia, serif }
+.preview fieldset { display: grid; gap: 17px; padding: 0; margin: 0; border: 0; min-width: 0 }
+.preview label { display: grid; gap: 7px; height: auto; font-size: 14px; grid-template-columns: minmax(0,1fr) }
+.preview select, .preview input {
+  width: 100%; padding: 10px; border: 1px solid #b6cdc6; border-radius: 7px;
+  font: 15px Arial, sans-serif; color: #203632; background: white;
+}
+.preview .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px }
+@media (min-width: 761px) {
+  .preview canvas { width: min(100%, max(270px, calc((100dvh - var(--header) - 154px) * 794 / 1123)), 794px) }
+}
+@media (max-width: 440px) {
+  .pages { gap: 6px; font-size: 12px }
+  .pages span { max-width: 45% }
+  .preview .download { padding: 8px; font-size: 13px }
+}

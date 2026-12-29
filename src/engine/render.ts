@@ -5,18 +5,31 @@ import type { Glyph, NaturalizeConfig, PageConfig } from './types'
 
 export type GlyphMap = ReadonlyMap<string, Glyph<ImageBitmap>>
 
-export function renderPage(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  page: PageConfig,
-  glyphs: GlyphMap,
-  config: NaturalizeConfig = { ...defaults, enabled: false },
-  inkLayer = false,
-) {
-  const { width, height, margin, fontSize, lineHeight, direction } = page
-  const shape = createWriter(glyphs.values(), fontSize, config)
-  const lines = layoutUnits(text.replace(/\t/g, '    '), page, shape)
+type Unit = ReturnType<ReturnType<typeof createWriter>>
+export type Sheet = { lines: Unit[][], motion: ((x: number) => number)[] }
+
+export function paginate(text: string, page: PageConfig, glyphs: GlyphMap, config: NaturalizeConfig) {
+  const capacity = Math.floor((page.height - 2 * page.margin) / page.lineHeight)
+  if (capacity < 1 || !Number.isFinite(capacity)) throw new RangeError('Invalid line spacing')
+  const shape = createWriter(glyphs.values(), page.fontSize, config)
+  const lines = layoutUnits(text.replace(/\t/g, '    '), page, shape, true)
   const nextLine = lineMotion(page, config)
+  const pages: Sheet[] = []
+  for (let i = 0; i < lines.length; i += capacity) {
+    const chunk = lines.slice(i, i + capacity)
+    pages.push({ lines: chunk, motion: chunk.map(() => nextLine()) })
+  }
+  return pages
+}
+
+export function renderPage(ctx: CanvasRenderingContext2D, text: string, page: PageConfig,
+  glyphs: GlyphMap, config: NaturalizeConfig = { ...defaults, enabled: false }) {
+  drawSheet(ctx, paginate(text, page, glyphs, config)[0], page, config, false)
+}
+
+function drawSheet(ctx: CanvasRenderingContext2D, sheet: Sheet, page: PageConfig,
+  config: NaturalizeConfig, inkLayer: boolean) {
+  const { width, height, margin, fontSize, lineHeight, direction } = page
   ctx.save()
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
@@ -26,8 +39,8 @@ export function renderPage(
     ctx.fillRect(0, 0, width, height)
   }
   const rtl = direction === 'rtl'
-  lines.forEach((line, index) => {
-    const motion = nextLine()
+  sheet.lines.forEach((line, index) => {
+    const motion = sheet.motion[index]
     let x = rtl ? width - margin : margin
     const top = margin + index * lineHeight
     const baseline = top + fontSize
@@ -63,26 +76,27 @@ export function renderPage(
 // Reuse two caller-owned canvases. Only the most recent paper stays cached.
 export function createPageRenderer(background: CanvasRenderingContext2D, ink: CanvasRenderingContext2D) {
   let cached = ''
-  return (ctx: CanvasRenderingContext2D, text: string, page: PageConfig, glyphs: GlyphMap,
-    config: NaturalizeConfig, paper: PaperConfig) => {
-    const { width, height } = page
+  return (ctx: CanvasRenderingContext2D, sheet: Sheet, page: PageConfig,
+    config: NaturalizeConfig, paper: PaperConfig, output: Pick<PageConfig, 'width' | 'height'> = page) => {
+    const { width, height } = output
     const { style, texture, light, lineHeight } = paper
     const layout = { ...page, lineHeight }
-    const key = JSON.stringify([layout, style, texture, light, config.seed])
+    const key = JSON.stringify([layout, width, height, style, texture, light, config.seed])
     if (key !== cached) {
       for (const layer of [background, ink]) {
         if (layer.canvas.width !== width) layer.canvas.width = width
         if (layer.canvas.height !== height) layer.canvas.height = height
+        layer.setTransform(width / page.width, 0, 0, height / page.height, 0, 0)
       }
-      paintPaper(background, layout, style, texture, light, config.seed)
+      paintPaper(background, layout, style, texture, light, config.seed, output)
       cached = key
     }
 
-    renderPage(ink, text, layout, glyphs, config, true)
+    drawSheet(ink, sheet, layout, config, true)
     ink.save()
     ink.globalCompositeOperation = 'source-in'
     ink.fillStyle = inks[paper.ink]
-    ink.fillRect(0, 0, width, height)
+    ink.fillRect(0, 0, page.width, page.height)
     ink.restore()
 
     ctx.save()

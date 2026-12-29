@@ -77,8 +77,9 @@ function binding(ctx: Context, width: number) {
 }
 
 export function paintPaper(ctx: Context, page: PageConfig, style: PaperConfig['style'],
-  texture: number, light: number, seed: number) {
-  const { width, height } = page
+  texture: number, light: number, seed: number,
+  output: Pick<PageConfig, 'width' | 'height'> = page) {
+  const { width, height } = output
   const random = sequence(seed ^ 0x734ec)
   const base = style === 'Cream' ? [253, 242, 211] :
     style === 'Notebook' ? [247, 239, 227] : [255, 255, 255]
@@ -93,7 +94,7 @@ export function paintPaper(ctx: Context, page: PageConfig, style: PaperConfig['s
     for (let x = 0; x < width; x++) {
       const u = x / width
       const edge = Math.min(x, width - x, y, height - y)
-      const shade = strength * (23 * u + 14 * v + 20 / (1 + edge / 10) - 7)
+      const shade = strength * (23 * u + 14 * v + 20 / (1 + edge * page.width / width / 10) - 7)
       fibre = .75 * fibre + (random() - .5) * 7
       const delta = grain * (fibre + (random() - .5) * 15 - 2) - shade
       const index = (y * width + x) * 4
@@ -106,5 +107,5 @@ export function paintPaper(ctx: Context, page: PageConfig, style: PaperConfig['s
   ctx.globalCompositeOperation = 'multiply'
   drawRules(ctx, page, style)
   ctx.restore()
-  if (style === 'Notebook') binding(ctx, width)
+  if (style === 'Notebook') binding(ctx, page.width)
 }

@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@techstark/opencv-js": "5.0.0-release.1",
+    "fflate": "^0.8.4",
+    "pdf-lib": "^1.17.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

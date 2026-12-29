@@ -1,5 +1,6 @@
+import { defaults } from './naturalize'
 import { expect, test, vi } from 'vitest'
-import { renderPage } from './render'
+import { paginate, renderPage } from './render'
 import { glyphKey, type Glyph } from './types'
 
 const page = {
@@ -61,4 +62,22 @@ test('handwriting uses the wider word space for wrapping and positioning', () =>
   expect(render('a a', [a, space])[2][1]).toBe(17)
   expect(render('a a', [{ ...a, advanceWidth: 7 }, space])[1]).toEqual([a.image, 4, 29])
   expect(space.advanceWidth).toBe(2)
+})
+
+test('paginates without losing oversized words, explicit breaks or trailing blank lines', () => {
+  const glyphs = new Map([['a', sample('a', 10)]])
+  const config = { ...defaults, enabled: false }
+  const pages = (text: string) => paginate(text, page, glyphs, config)
+    .map(sheet => sheet.lines.map(line => line.map(unit => unit.char).join('')))
+  expect(pages('')).toEqual([['']])
+  expect(pages('aaaaaa')).toEqual([['aa', 'aa', 'aa']])
+  expect(pages('aaaaaaa\r\n\na\n')).toEqual([['aa', 'aa', 'aa'], ['a', '', 'a'], ['']])
+})
+
+test('moving a page break preserves the seed sequence for glyphs and baselines', () => {
+  const glyphs = new Map([['a', sample('a', 10)]])
+  const run = (height: number) => paginate('a\na\na\na\na\na', { ...page, height }, glyphs, defaults)
+    .flatMap(sheet => sheet.lines.map((line, i) => [line, sheet.motion[i](9)]))
+  expect(run(70)).toEqual(run(130))
+  expect(run(70)[0]).not.toEqual(run(70)[3])
 })

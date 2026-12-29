@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import { drawRules, paintPaper, paperDefaults } from './paper'
-import { createPageRenderer } from './render'
+import { createPageRenderer, paginate } from './render'
 import { defaults } from './naturalize'
 
 const page = {
@@ -11,7 +11,7 @@ const page = {
 function layer() {
   const mock = {
     canvas: { width: page.width, height: page.height },
-    save() {}, restore() {}, clearRect() {}, drawImage() {},
+    setTransform() {}, save() {}, restore() {}, clearRect() {}, drawImage() {},
     createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
     putImageData: vi.fn(), fillRect: vi.fn(),
   }
@@ -53,10 +53,10 @@ test('caches the background across edits and ink changes but invalidates changed
   const render = createPageRenderer(background.ctx, layer().ctx)
   const { ctx } = layer()
   const glyphs = new Map()
-  render(ctx, 'a', page, glyphs, defaults, paperDefaults)
-  render(ctx, 'ab', page, glyphs, defaults, { ...paperDefaults, ink: 'Blue' })
+  render(ctx, paginate('a', page, glyphs, defaults)[0], page, defaults, paperDefaults)
+  render(ctx, paginate('ab', page, glyphs, defaults)[0], page, defaults, { ...paperDefaults, ink: 'Blue' })
   expect(background.mock.putImageData).toHaveBeenCalledTimes(1)
-  render(ctx, 'ab', page, glyphs, defaults, { ...paperDefaults, lineHeight: 42 })
-  render(ctx, 'ab', page, glyphs, { ...defaults, seed: 1 }, { ...paperDefaults, lineHeight: 42 })
+  render(ctx, paginate('ab', page, glyphs, defaults)[0], page, defaults, { ...paperDefaults, lineHeight: 42 })
+  render(ctx, paginate('ab', page, glyphs, defaults)[0], page, { ...defaults, seed: 1 }, { ...paperDefaults, lineHeight: 42 })
   expect(background.mock.putImageData).toHaveBeenCalledTimes(3)
 })

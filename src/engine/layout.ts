@@ -4,9 +4,9 @@ interface Unit { char: string, advance: number }
 
 // Shape each character once. A word moved to a new line retains its sample,
 // scale and spacing, even when it must split across multiple lines.
-export function layoutUnits<T extends Unit>(text: string, page: PageConfig, shape: (char: string) => T) {
+export function layoutUnits<T extends Unit>(text: string, page: PageConfig, shape: (char: string) => T, allPages = false) {
   const width = page.width - 2 * page.margin
-  const capacity = Math.floor((page.height - 2 * page.margin) / page.lineHeight)
+  const capacity = allPages ? Infinity : Math.floor((page.height - 2 * page.margin) / page.lineHeight)
   const lines: T[][] = []
   if (width <= 0 || capacity < 1) return lines
 
@@ -40,7 +40,7 @@ export function layoutUnits<T extends Unit>(text: string, page: PageConfig, shap
         token.push(unit)
         tokenWidth += unit.advance
       }
-      line.push(...token)
+      for (const unit of token) line.push(unit)
       used += tokenWidth
     }
     lines.push(line)

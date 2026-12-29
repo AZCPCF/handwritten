@@ -12,7 +12,7 @@ Each step requires a separate plan and explicit approval.
 | 4 | Improve ink contrast and stroke weight, normalize glyph size and baseline, adjust spacing | Complete |
 | 5 | Add seeded naturalization and sliders for ink darkness, vertical jitter, rotation, scale, line slant and spacing | Complete |
 | 6 | Add plain, lined, grid, cream and spiral notebook paper, lighting, texture and ink controls | Complete |
-| 7 | Export PNG and PDF | Pending |
+| 7 | Paginate text and download A4 PDF, PNG and ZIP files locally | Complete |
 | 8 | Support Persian isolated, initial, medial and final forms, RTL and mixed bidirectional text | Pending |
 | 9 | Explore an agent that adjusts render settings from a text description | Optional, pending |
 
@@ -168,6 +168,27 @@ scale until step 4.
 5. Reset paper and ink returns to Plain, Black, 35% texture, 25% lighting
    and 36 px spacing. Naturalization settings are independent. Verify on
    a narrow screen too. Run `pnpm test` and `pnpm build`.
+
+## Step 7 verification
+
+1. Paste 64 short numbered lines using the default 36 px spacing. Check
+   that pages start at lines 1, 28 and 55. Navigate to the last page,
+   shorten the text, and confirm the current page stays in range.
+2. Select Download, set a name and choose the current page or all pages.
+   Export PNG at 96, 150 and 300 DPI. Check the physical density and
+   dimensions (794 × 1123, 1240 × 1754 and 2480 × 3508 respectively).
+   The default is 300 DPI. Multiple PNGs download as one numbered ZIP.
+3. Export all pages as PDF. Inspect the A4 page count, margins and line
+   breaks. PDF pages contain high-quality JPEG images. For lossless
+   images use PNG. Both formats redraw original glyphs at output scale
+   with the same layout and seeded variation as the preview. Fine paper
+   grain is generated at the selected resolution.
+4. After the app and glyphs load, disconnect the network and retry the
+   downloads. The app uses pdf-lib and fflate locally. It reuses canvas
+   buffers across pages. Encoded files still require memory proportional
+   to the document size. Use a single page or lower DPI on small devices.
+5. Check the dialog on a narrow screen. Run `pnpm test` and
+   `pnpm build --base=/handwritten/`.
 
 ## Continuous integration and deployment
 
