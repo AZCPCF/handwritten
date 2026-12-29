@@ -9,7 +9,7 @@ Each step requires a separate plan and explicit approval.
 | 2 | Define glyph types, store glyphs in IndexedDB and render dummy samples | Complete |
 | 3 | Print a glyph sheet, import a photo locally, align it, crop variants and remove the background | Complete |
 | 3.5 | Import eight ordered rows from unprinted paper with OpenCV.js and correct individual crops | Complete |
-| 4 | Normalize glyph size and baseline | Pending |
+| 4 | Improve ink contrast and stroke weight, normalize glyph size and baseline, adjust spacing | Complete |
 | 5 | Add seeded naturalization and sliders for ink darkness, vertical jitter, rotation, scale, line slant and spacing | Pending |
 | 6 | Add lined, grid and plain paper backgrounds and final effects | Pending |
 | 7 | Export PNG and PDF | Pending |
@@ -102,6 +102,29 @@ scale until step 4.
    synthetic tilted page with uneven lighting. Physical photos still need
    evaluation. The OpenCV runtime loads from the app origin on demand for
    plain-paper photos. Image processing and storage remain local.
+
+## Step 4 verification
+
+- Load a saved English handwriting set or import one from either paper mode.
+  The renderer trims transparent margins, darkens the ink, adds a narrow
+  stroke edge and scales each glyph proportionally using character groups.
+  Only the in-memory rendering copy changes. Existing IndexedDB PNGs stay
+  intact. Automatic detection and manual corrections still belong to import.
+- Enter the following at the default 24 px size and 36 px line spacing.
+  Check the dots on i and j, the tails on g, j, p and y, and the raised quotes.
+  Word spaces advance 12 px on pages with handwritten samples.
+
+  ```text
+  The quick brown fox jumps over the lazy dog.
+  0123456789
+
+  Dear future me,
+  "Keep a little room for surprises."
+  ```
+
+- Reload and enter the same text. Ink and spacing should remain unchanged.
+  Check wrapping with a longer paragraph. Run `pnpm test` and `pnpm build`.
+  Repeated characters still use the same sample until step 5.
 
 ## Continuous integration and deployment
 

@@ -20,6 +20,11 @@ export function renderPage(
       selected.set(glyph.character, glyph)
     }
   }
+  // Layout and drawing must use the same word space, including on mixed pages.
+  if ([...selected.values()].some(glyph => glyph.source === 'sheet')) {
+    const space = selected.get(' ')
+    if (space) selected.set(' ', { ...space, advanceWidth: fontSize * .5 })
+  }
   const lookup = (character: string) => selected.get(character)
   const fallback = lookup('?')
   const resolve = (char: string) => lookup(char) ?? fallback
@@ -31,6 +36,8 @@ export function renderPage(
 
   const lines = layoutText(text.replace(/\t/g, '    '), page, measure)
   ctx.save()
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
   ctx.fillStyle = '#fff'
   ctx.fillRect(0, 0, width, height)
   const rtl = direction === 'rtl'

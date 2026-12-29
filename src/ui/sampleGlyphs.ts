@@ -1,4 +1,5 @@
 import { glyphKey, type Glyph, type GlyphId, type PageConfig } from '../engine/types'
+import { normalizeGlyph } from '../engine/normalize'
 import { openGlyphStore } from '../store/glyphs'
 
 const characters = Array.from({ length: 95 }, (_, i) => String.fromCharCode(i + 32))
@@ -27,8 +28,27 @@ async function generate(id: GlyphId, page: PageConfig): Promise<Glyph> {
   }
 }
 
+// Only prepare the in-memory rendering copy. The stored PNG stays at capture resolution.
+async function prepare(record: Glyph, size: number, ctx: CanvasRenderingContext2D) {
+  const image = await createImageBitmap(record.image)
+  if (record.source !== 'sheet') return { ...record, image }
+  try {
+    ctx.canvas.width = image.width
+    ctx.canvas.height = image.height
+    ctx.drawImage(image, 0, 0)
+    const source = ctx.getImageData(0, 0, image.width, image.height)
+    const result = normalizeGlyph(record.character, source, size)
+    if (!result) return null
+    const { data, width, height } = result.pixels
+    return { ...record, ...result.metrics, image: await createImageBitmap(new ImageData(data, width, height)) }
+  } finally {
+    image.close()
+  }
+}
+
 export async function loadGlyphs(page: PageConfig) {
   const store = await openGlyphStore()
+  const glyphs = new Map<string, Glyph<ImageBitmap>>()
   try {
     let records = await store.all()
     const keys = new Set(records.map(glyphKey))
@@ -39,11 +59,16 @@ export async function loadGlyphs(page: PageConfig) {
       await store.addMissing(await Promise.all(missing.map(id => generate(id, page))))
       records = await store.all()
     }
-    const glyphs = new Map<string, Glyph<ImageBitmap>>()
-    await Promise.all(records.map(async record => {
-      glyphs.set(glyphKey(record), { ...record, image: await createImageBitmap(record.image) })
-    }))
+    const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+    if (!ctx) throw new Error('Canvas 2D unavailable')
+    for (const record of records) {
+      const glyph = await prepare(record, page.fontSize, ctx)
+      if (glyph) glyphs.set(glyphKey(record), glyph)
+    }
     return glyphs
+  } catch (error) {
+    glyphs.forEach(glyph => glyph.image.close())
+    throw error
   } finally {
     store.close()
   }

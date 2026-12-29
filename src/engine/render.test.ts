@@ -54,3 +54,11 @@ test('prefers the lowest handwritten variant over temporary glyphs in any order'
     expect(render('AA', records)[1][1]).toBe(13)
   }
 })
+
+test('handwriting uses the wider word space for wrapping and positioning', () => {
+  const a = { ...sample('a', 6), source: 'sheet' as const }
+  const space = sample(' ', 2)
+  expect(render('a a', [a, space])[2][1]).toBe(17)
+  expect(render('a a', [{ ...a, advanceWidth: 7 }, space])[1]).toEqual([a.image, 4, 29])
+  expect(space.advanceWidth).toBe(2)
+})
