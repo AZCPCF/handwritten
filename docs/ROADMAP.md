@@ -34,3 +34,10 @@ Each step requires a separate plan and explicit approval.
   the first 27 full lines. Reloading restores the sample letter.
 - Run `pnpm test` and `pnpm build`. The temporary font is Georgia with a
   system serif fallback, so line breaks may vary across devices.
+
+## Continuous integration and deployment
+
+GitHub Actions runs tests and a production build on pull requests and pushes
+to `master`. Successful builds on `master` deploy only the contents of `dist`
+to [GitHub Pages](https://azcpcf.github.io/handwritten/). To reproduce the
+production build locally, run `pnpm build --base=/handwritten/`.

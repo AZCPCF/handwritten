@@ -24,9 +24,9 @@ Keep all handwriting data in the browser. No backend or external uploads.
   plan and wait for explicit approval before starting each step. Stop after it.
 - Ask before adding any unrequested features or dependencies.
 - Explain work in Persian. Write code, comments and commits in English.
-- After each step, update the roadmap, explain how to test the changes and
-  provide the command `pnpm commit <type> <scope> "<message>"`. Leave the
-  commit to the user unless explicitly asked to run it.
+- After each approved step, update the roadmap, test and build, then run
+  `pnpm commit <type> <scope> "<message>"` and push to GitHub. Verify the
+  Actions run and Pages deployment. Report the commit and how to test.
 - The commit script stages all non-ignored changes and formats the subject as
   `type(scope): message`. Check Git status for private data first.
 
