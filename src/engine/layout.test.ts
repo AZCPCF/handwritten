@@ -1,12 +1,14 @@
 import { expect, test } from 'vitest'
-import { layoutText } from './layout'
+import { layoutUnits } from './layout'
 
 const page = {
   width: 9, height: 10, margin: 2, lineHeight: 2,
   fontFamily: 'serif', fontSize: 1, direction: 'ltr',
 } as const
 
-const wrap = (text: string) => layoutText(text, page, (value) => value.length)
+const wrap = (text: string, measure = (value: string) => value.length) =>
+  layoutUnits(text, page, char => ({ char, advance: measure(char) }))
+    .map(line => line.map(item => item.char).join(''))
 
 test('fits exact widths and wraps whole words within both margins', () => {
   expect(wrap('a  bc def')).toEqual(['a  bc', 'def'])
@@ -15,7 +17,7 @@ test('fits exact widths and wraps whole words within both margins', () => {
 
 test('uses measured widths for proportional text', () => {
   const measure = (value: string) => value.replaceAll('W', 'WWW').length
-  expect(layoutText('W W', page, measure)).toEqual(['W', 'W'])
+  expect(wrap('W W', measure)).toEqual(['W', 'W'])
 })
 
 test('preserves explicit breaks, blank lines and indentation', () => {

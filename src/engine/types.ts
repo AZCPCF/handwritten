@@ -27,3 +27,17 @@ export interface Glyph<Image = Blob> extends GlyphId {
 export function glyphKey({ character, form, variant }: GlyphId) {
   return JSON.stringify([character, form, variant])
 }
+
+// Angles in degrees, spacing/scale/ink in percent, vertical changes in px.
+export interface NaturalizeConfig {
+  enabled: boolean
+  seed: number
+  rotation: number
+  scale: number
+  verticalJitter: number
+  letterSpacing: number
+  wordSpacing: number
+  inkVariation: number
+  lineSlant: number
+  baselineDrift: number
+}

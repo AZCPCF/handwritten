@@ -3,6 +3,8 @@ import { loadGlyphs } from './sampleGlyphs'
 import { renderPage, type GlyphMap } from '../engine/render'
 import type { PageConfig } from '../engine/types'
 import './App.css'
+import { defaults } from '../engine/naturalize'
+import { NaturalizePanel } from './NaturalizePanel'
 import { Importer } from './Importer'
 
 const page: PageConfig = {
@@ -25,6 +27,7 @@ export function App() {
   const [importing, setImporting] = useState(false)
   const [revision, setRevision] = useState(0)
   const [count, setCount] = useState(0)
+  const [config, setConfig] = useState(defaults)
   const [text, setText] = useState(sample)
   const [glyphs, setGlyphs] = useState<GlyphMap>()
   const [failed, setFailed] = useState(false)
@@ -50,8 +53,8 @@ export function App() {
 
   useEffect(() => {
     const context = canvas.current?.getContext('2d')
-    if (context && glyphs) renderPage(context, text, page, glyphs)
-  }, [text, glyphs])
+    if (context && glyphs) renderPage(context, text, page, glyphs, config)
+  }, [text, glyphs, config])
 
   return (
     <>
@@ -91,6 +94,7 @@ export function App() {
           {count > 0 && <small role="status">Saved {count} characters on this device.</small>}
           <textarea id="text" value={text} placeholder="Type your text here…"
             onChange={(event) => setText(event.target.value)} />
+          <NaturalizePanel config={config} change={setConfig} />
         </section>
         <section className="preview">
           <div className="bar">

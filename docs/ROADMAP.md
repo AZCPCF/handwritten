@@ -10,7 +10,7 @@ Each step requires a separate plan and explicit approval.
 | 3 | Print a glyph sheet, import a photo locally, align it, crop variants and remove the background | Complete |
 | 3.5 | Import eight ordered rows from unprinted paper with OpenCV.js and correct individual crops | Complete |
 | 4 | Improve ink contrast and stroke weight, normalize glyph size and baseline, adjust spacing | Complete |
-| 5 | Add seeded naturalization and sliders for ink darkness, vertical jitter, rotation, scale, line slant and spacing | Pending |
+| 5 | Add seeded naturalization and sliders for ink darkness, vertical jitter, rotation, scale, line slant and spacing | Complete |
 | 6 | Add lined, grid and plain paper backgrounds and final effects | Pending |
 | 7 | Export PNG and PDF | Pending |
 | 8 | Support Persian isolated, initial, medial and final forms, RTL and mixed bidirectional text | Pending |
@@ -62,8 +62,8 @@ Each step requires a separate plan and explicit approval.
    alignment. Printing, alignment and review do not modify stored glyphs.
 5. Save and type the letters in the editor. Reload and verify the saved
    samples persist. Only selected characters in the chosen slot are replaced.
-   The lowest numbered handwritten slot wins. Others remain available for
-   later variation. Repeat with a different slot for each additional copy.
+   With naturalization off, the lowest numbered handwritten slot wins.
+   Repeat with a different slot for each additional copy.
 
 The original photo stays in memory during import. Only selected transparent
 PNGs and their metrics are saved in IndexedDB. Clear browser site data only
@@ -124,7 +124,32 @@ scale until step 4.
 
 - Reload and enter the same text. Ink and spacing should remain unchanged.
   Check wrapping with a longer paragraph. Run `pnpm test` and `pnpm build`.
-  Repeated characters still use the same sample until step 5.
+  Turn off Naturalization for this reference check.
+
+## Step 5 verification
+
+1. Type "Hello, little yellow balloon!" and compare Naturalization off
+   (step 4) with Reset (mild). Use seed 2026 for these comparisons.
+   The columns below describe manual slider settings.
+
+   | Variation | Mild | Medium | Strong |
+   | --- | ---: | ---: | ---: |
+   | Rotation (degrees) | 1.5 | 2.7 | 4 |
+   | Size (%) | 2 | 4 | 6 |
+   | Vertical jitter (px) | 0.7 | 1.3 | 2 |
+   | Baseline drift (px) | 0.7 | 1.3 | 2 |
+   | Letter spacing (%) | 5 | 10 | 15 |
+   | Word spacing (%) | 7 | 14 | 20 |
+   | Ink variation (%) | 4 | 8 | 12 |
+   | Line slant (degrees) | 0.3 | 0.7 | 1 |
+
+2. Click Randomize, then restore the previous seed. The same text, samples,
+   settings and seed reproduce the same page. Controls reset on reload.
+3. Import two different samples of a letter into separate slots. Type it
+   repeatedly. Successive occurrences should use different samples. With a
+   single sample, only its rendering varies. Original PNGs stay unchanged.
+4. At maximum settings check long words and paragraphs near both margins.
+   Run `pnpm test` and `pnpm build`.
 
 ## Continuous integration and deployment
 

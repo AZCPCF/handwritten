@@ -1,5 +1,6 @@
-import { layoutText } from './layout'
-import type { Glyph, PageConfig } from './types'
+import { layoutUnits } from './layout'
+import { createWriter, defaults, lineMotion } from './naturalize'
+import type { Glyph, NaturalizeConfig, PageConfig } from './types'
 
 export type GlyphMap = ReadonlyMap<string, Glyph<ImageBitmap>>
 
@@ -8,33 +9,12 @@ export function renderPage(
   text: string,
   page: PageConfig,
   glyphs: GlyphMap,
+  config: NaturalizeConfig = { ...defaults, enabled: false },
 ) {
   const { width, height, margin, fontSize, lineHeight, direction } = page
-  // Prefer the first available handwritten sample until seeded selection is added.
-  const selected = new Map<string, Glyph<ImageBitmap>>()
-  for (const glyph of glyphs.values()) {
-    if (glyph.form !== 'isolated') continue
-    const previous = selected.get(glyph.character)
-    if (!previous || (glyph.source === 'sheet' && previous.source !== 'sheet') ||
-        (previous.source === glyph.source && glyph.variant < previous.variant)) {
-      selected.set(glyph.character, glyph)
-    }
-  }
-  // Layout and drawing must use the same word space, including on mixed pages.
-  if ([...selected.values()].some(glyph => glyph.source === 'sheet')) {
-    const space = selected.get(' ')
-    if (space) selected.set(' ', { ...space, advanceWidth: fontSize * .5 })
-  }
-  const lookup = (character: string) => selected.get(character)
-  const fallback = lookup('?')
-  const resolve = (char: string) => lookup(char) ?? fallback
-  const measure = (value: string) => {
-    let width = 0
-    for (const char of value) width += resolve(char)?.advanceWidth ?? 0
-    return width
-  }
-
-  const lines = layoutText(text.replace(/\t/g, '    '), page, measure)
+  const shape = createWriter(glyphs.values(), fontSize, config)
+  const lines = layoutUnits(text.replace(/\t/g, '    '), page, shape)
+  const nextLine = lineMotion(page, config)
   ctx.save()
   ctx.imageSmoothingEnabled = true
   ctx.imageSmoothingQuality = 'high'
@@ -42,14 +22,28 @@ export function renderPage(
   ctx.fillRect(0, 0, width, height)
   const rtl = direction === 'rtl'
   lines.forEach((line, index) => {
+    const motion = nextLine()
     let x = rtl ? width - margin : margin
-    const baseline = margin + index * lineHeight + fontSize
-    for (const char of line) {
-      const glyph = resolve(char)
-      if (!glyph) continue
-      if (rtl) x -= glyph.advanceWidth
-      ctx.drawImage(glyph.image, x + glyph.offsetX, baseline - glyph.baseline, glyph.width, glyph.height)
-      if (!rtl) x += glyph.advanceWidth
+    const top = margin + index * lineHeight
+    const baseline = top + fontSize
+    for (const { mark, advance, char } of line) {
+      if (!mark) continue
+      const { glyph } = mark
+      if (rtl) x -= advance
+      if (!config.enabled) {
+        ctx.drawImage(glyph.image, x + glyph.offsetX, baseline - glyph.baseline, glyph.width, glyph.height)
+      } else if (char !== ' ') {
+        const cx = x + mark.center
+        const cy = baseline + mark.centerY + mark.jitter + motion(cx)
+        const safeY = Math.max(top + mark.halfHeight, Math.min(top + lineHeight - mark.halfHeight, cy))
+        ctx.save()
+        ctx.translate(cx, safeY)
+        ctx.rotate(mark.angle)
+        ctx.globalAlpha = mark.opacity
+        ctx.drawImage(glyph.image, -mark.width / 2, -mark.height / 2, mark.width, mark.height)
+        ctx.restore()
+      }
+      if (!rtl) x += advance
     }
   })
   ctx.restore()

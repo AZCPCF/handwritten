@@ -158,7 +158,7 @@ export function Importer({ close, saved }: { close: () => void, saved: (count: n
             <p>Check each label. Select a letter to redraw its box, or skip it. Empty slots will not be saved.</p>
             {mismatch && <p role="alert">Check the order. Detected row sizes are {page.counts.slice(0, 8).join(', ')}{page.counts.length > 8 && '…'}. Expected {rows.map(row => row.length).join(', ')}. Missing or extra marks can shift labels.</p>}
           </> : <p>Select a tile to skip it. Select it again to keep it. Empty cells are skipped automatically.</p>}
-          <p>Saving replaces only the selected characters in sample {variant + 1}. The preview uses the lowest numbered handwritten sample available for each character.</p>
+          <p>Saving replaces only the selected characters in sample {variant + 1}. Naturalization alternates available handwritten samples. Turn it off to use the first available sample.</p>
           <button className="primary" disabled={busy || !count || correcting} onClick={save}>Save {count} characters</button>
           <button disabled={busy} onClick={() => { setPage(undefined); setCorrecting(false); setSamples([]); setError('') }}>Adjust alignment</button>
         </> : <>

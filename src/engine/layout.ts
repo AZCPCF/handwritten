@@ -1,40 +1,47 @@
 import type { PageConfig } from './types'
 
-export function layoutText(
-  text: string,
-  page: PageConfig,
-  measure: (text: string) => number,
-): string[] {
+interface Unit { char: string, advance: number }
+
+// Shape each character once. A word moved to a new line retains its sample,
+// scale and spacing, even when it must split across multiple lines.
+export function layoutUnits<T extends Unit>(text: string, page: PageConfig, shape: (char: string) => T) {
   const width = page.width - 2 * page.margin
   const capacity = Math.floor((page.height - 2 * page.margin) / page.lineHeight)
-  if (width <= 0 || capacity < 1) return []
+  const lines: T[][] = []
+  if (width <= 0 || capacity < 1) return lines
 
-  const lines: string[] = []
   for (const paragraph of text.split(/\r\n?|\n/)) {
-    let line = ''
-    for (const token of paragraph.matchAll(/\s+|\S+/g)) {
-      const word = token[0]
-      if (measure(line + word) <= width) {
-        line += word
-        continue
-      }
-
-      if (line.trim()) {
-        lines.push(line.trimEnd())
-        if (lines.length === capacity) return lines
-        line = ''
-        if (!word.trim()) continue
-      }
-
-      // Split oversized words by code point, keeping the final fragment open.
+    let line: T[] = []
+    let used = 0
+    for (const [word] of paragraph.matchAll(/\s+|\S+/g)) {
+      let token: T[] = []
+      let tokenWidth = 0
       for (const char of word) {
-        if (line && measure(line + char) > width) {
+        const unit = shape(char)
+        if (used + tokenWidth + unit.advance > width && line.some(item => item.char.trim())) {
+          while (line.length && !line[line.length - 1].char.trim()) line.pop()
           lines.push(line)
           if (lines.length === capacity) return lines
-          line = ''
+          line = []
+          used = 0
+          if (!char.trim()) {
+            token = []
+            tokenWidth = 0
+            break
+          }
         }
-        line += char
+        if (used + tokenWidth + unit.advance > width && (line.length || token.length)) {
+          lines.push(line.concat(token))
+          if (lines.length === capacity) return lines
+          line = []
+          token = []
+          used = tokenWidth = 0
+        }
+        token.push(unit)
+        tokenWidth += unit.advance
       }
+      line.push(...token)
+      used += tokenWidth
     }
     lines.push(line)
     if (lines.length === capacity) break

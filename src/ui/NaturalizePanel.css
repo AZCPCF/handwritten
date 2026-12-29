@@ -1,0 +1,71 @@
+.editor { min-width: 0 }
+.editor textarea { min-height: 132px; padding: 16px; margin-top: 16px }
+.naturalize { border-top: 1px solid #dfe6e2; padding-top: 19px; margin-top: 22px }
+.naturalize input { accent-color: var(--accent); cursor: pointer; margin: 0 }
+.naturalize [role=switch] {
+  appearance: none;
+  width: 40px;
+  height: 23px;
+  border-radius: 20px;
+  background: #899a94;
+  padding: 3px;
+}
+.naturalize [role=switch]::before {
+  content: '';
+  display: block;
+  background: white;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+}
+.naturalize [role=switch]:checked { background: var(--accent) }
+.naturalize [role=switch]:checked::before { transform: translateX(17px) }
+.naturalize fieldset {
+  margin: 18px 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+.naturalize fieldset:disabled { opacity: .52 }
+.naturalize fieldset label, .seed-controls label {
+  font: 500 13px Arial, sans-serif;
+  justify-content: space-between;
+  height: auto;
+  gap: 2px;
+}
+.naturalize fieldset span { font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap }
+.naturalize input[type=range] { width: 100%; display: block; height: 22px; margin-top: 3px }
+.seed-controls { display: flex; align-items: center; gap: 8px }
+.seed-controls input {
+  cursor: text;
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  font: 13px monospace;
+  color: #203632;
+  border-radius: 7px;
+  padding: 8px;
+  border: 1px solid #ccd8d2;
+  appearance: textfield;
+}
+.seed-controls input::-webkit-inner-spin-button { appearance: none }
+.seed-controls button { font-size: 13px; padding: 8px 10px }
+.seed-controls button:last-child { border-color: transparent; padding-inline: 5px }
+@media (min-width: 761px) {
+  main { grid-template-columns: max(390px, 39%) 1fr }
+  .preview { position: sticky; top: 0; align-self: start; min-height: calc(100dvh - var(--header)) }
+  .editor, .preview { padding-block: 24px }
+}
+@media (max-width: 760px) {
+  main { display: flex; flex-direction: column }
+  .editor { display: contents }
+  .editor > .bar, .editor > small { margin: 16px var(--gap) 0 }
+  .editor textarea { width: calc(100% - 2 * var(--gap)); margin: 12px var(--gap) 16px }
+  .naturalize { order: 1; margin: 0; padding: 16px var(--gap) }
+  .naturalize fieldset { gap: 10px 14px }
+  .preview { padding-block: 14px; max-height: 40dvh; overflow: auto }
+  .preview canvas { margin-top: 12px }
+}
