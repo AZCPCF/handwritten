@@ -11,7 +11,7 @@ Each step requires a separate plan and explicit approval.
 | 3.5 | Import eight ordered rows from unprinted paper with OpenCV.js and correct individual crops | Complete |
 | 4 | Improve ink contrast and stroke weight, normalize glyph size and baseline, adjust spacing | Complete |
 | 5 | Add seeded naturalization and sliders for ink darkness, vertical jitter, rotation, scale, line slant and spacing | Complete |
-| 6 | Add lined, grid and plain paper backgrounds and final effects | Pending |
+| 6 | Add plain, lined, grid, cream and spiral notebook paper, lighting, texture and ink controls | Complete |
 | 7 | Export PNG and PDF | Pending |
 | 8 | Support Persian isolated, initial, medial and final forms, RTL and mixed bidirectional text | Pending |
 | 9 | Explore an agent that adjusts render settings from a text description | Optional, pending |
@@ -150,6 +150,24 @@ scale until step 4.
    single sample, only its rendering varies. Original PNGs stay unchanged.
 4. At maximum settings check long words and paragraphs near both margins.
    Run `pnpm test` and `pnpm build`.
+
+## Step 6 verification
+
+1. Open Paper & ink. Try all five paper styles. Set Plain with both texture
+   and light at zero for a white background. Black, Blue and Navy recolor
+   only the rendering copy of the ink. Stored samples remain intact.
+2. Compare Lined with Blue, Grid with Black, Cream with Navy and Notebook
+   with Navy. Use 70% texture, 65% light and shadow, 36 px line spacing,
+   mild naturalization and seed 2026 for a repeatable comparison.
+3. Vary line spacing from 32 to 52 px. Check that the rules follow the
+   writing baseline, including after wrapping. Grid cells are half a line.
+   The last full line on the first page changes with the spacing.
+4. Type more text and change ink. The renderer reuses the background.
+   Change the seed under Naturalization, then restore it. Both texture and
+   writing should return to their previous appearance.
+5. Reset paper and ink returns to Plain, Black, 35% texture, 25% lighting
+   and 36 px spacing. Naturalization settings are independent. Verify on
+   a narrow screen too. Run `pnpm test` and `pnpm build`.
 
 ## Continuous integration and deployment
 

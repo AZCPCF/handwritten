@@ -13,7 +13,7 @@ export const defaults: NaturalizeConfig = {
 
 // A fresh sequence per render. Line motion uses its own stream so adding a
 // character at the end of the page cannot change earlier lines.
-function sequence(seed: number) {
+export function sequence(seed: number) {
   let state = seed >>> 0
   return () => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0

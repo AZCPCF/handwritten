@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadGlyphs } from './sampleGlyphs'
-import { renderPage, type GlyphMap } from '../engine/render'
+import { PaperPanel } from './PaperPanel'
+import { paperDefaults } from '../engine/paper'
+import { createPageRenderer, type GlyphMap } from '../engine/render'
 import type { PageConfig } from '../engine/types'
 import './App.css'
 import { defaults } from '../engine/naturalize'
@@ -9,7 +11,7 @@ import { Importer } from './Importer'
 
 const page: PageConfig = {
   width: 794, height: 1123, margin: 60, fontFamily: 'Georgia, serif',
-  fontSize: 24, lineHeight: 36, direction: 'ltr',
+  fontSize: 24, lineHeight: paperDefaults.lineHeight, direction: 'ltr',
 }
 
 const sample = `Dear June,
@@ -28,6 +30,9 @@ export function App() {
   const [revision, setRevision] = useState(0)
   const [count, setCount] = useState(0)
   const [config, setConfig] = useState(defaults)
+  const [paper, setPaper] = useState(paperDefaults)
+  const [showPaper, setShowPaper] = useState(true)
+  const renderer = useRef<ReturnType<typeof createPageRenderer> | null>(null)
   const [text, setText] = useState(sample)
   const [glyphs, setGlyphs] = useState<GlyphMap>()
   const [failed, setFailed] = useState(false)
@@ -52,9 +57,18 @@ export function App() {
   }, [revision])
 
   useEffect(() => {
-    const context = canvas.current?.getContext('2d')
-    if (context && glyphs) renderPage(context, text, page, glyphs, config)
-  }, [text, glyphs, config])
+    if (!glyphs) return
+    // Keep the raster path consistent across canvas readbacks.
+    const options: CanvasRenderingContext2DSettings = { willReadFrequently: true }
+    const context = canvas.current?.getContext('2d', options)
+    if (!renderer.current) {
+      const background = document.createElement('canvas').getContext('2d', options)
+      const ink = document.createElement('canvas').getContext('2d', options)
+      if (background && ink) renderer.current = createPageRenderer(background, ink)
+    }
+    if (context && renderer.current) renderer.current(context, text, page, glyphs, config, paper)
+    else setFailed(true)
+  }, [text, glyphs, config, paper])
 
   return (
     <>
@@ -94,12 +108,19 @@ export function App() {
           {count > 0 && <small role="status">Saved {count} characters on this device.</small>}
           <textarea id="text" value={text} placeholder="Type your text here…"
             onChange={(event) => setText(event.target.value)} />
-          <NaturalizePanel config={config} change={setConfig} />
+          <div className="settings">
+            <div className="settings-nav" role="group" aria-label="Preview settings">
+              <button aria-pressed={showPaper} onClick={() => setShowPaper(true)}>Paper &amp; ink</button>
+              <button aria-pressed={!showPaper} onClick={() => setShowPaper(false)}>Naturalization</button>
+            </div>
+            {showPaper ? <PaperPanel config={paper} change={setPaper} />
+              : <NaturalizePanel config={config} change={setConfig} />}
+          </div>
         </section>
         <section className="preview">
           <div className="bar">
             <h2>Live preview</h2>
-            <span>A4 · Plain paper</span>
+            <span>A4 · {paper.style} · {paper.ink} ink</span>
           </div>
           {failed && <p role="alert">Could not load glyphs. Check browser storage and reload.</p>}
           <canvas ref={canvas} width={page.width} height={page.height}

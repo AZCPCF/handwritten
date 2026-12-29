@@ -1,0 +1,56 @@
+.settings { margin-top: 20px }
+.settings .naturalize { margin-top: 0; border-top: 0; padding-top: 16px }
+.settings-nav { display: flex; border-bottom: 1px solid #dfe6e2 }
+.settings-nav button {
+  flex: 1;
+  background: transparent;
+  color: #60736c;
+  border: none;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  padding: 10px 0;
+}
+.settings-nav button[aria-pressed=true] { color: var(--accent); border-color: currentColor }
+.paper-controls { display: grid; gap: 14px; padding-top: 18px }
+.swatches, .pens { display: grid; gap: 8px; grid-template-columns: repeat(5, 1fr) }
+.paper-controls button { font-size: 13px; padding: 8px 0 }
+.swatches button { border: 0; font-size: 12px; color: #465e56; padding: 0 0 2px }
+.swatches span {
+  display: block;
+  height: 54px;
+  margin-bottom: 7px;
+  border-radius: 6px;
+  border: 1px solid #ccd8d2;
+  background-color: white;
+}
+.swatches .lined {
+  background-image: linear-gradient(90deg, transparent 19%, #dc9999 19% 21%, transparent 21%),
+    repeating-linear-gradient(white 0 9px, #accdec 9px 10px);
+}
+.swatches .grid {
+  background-image: linear-gradient(#c0d7e4 1px, transparent 1px),
+    linear-gradient(90deg, #c0d7e4 1px, transparent 1px);
+  background-size: 9px 9px;
+}
+.swatches .cream { background: #faedce }
+.swatches .notebook {
+  background: repeating-linear-gradient(90deg, transparent 0 5px, #887763 5px 7px, transparent 7px 10px)
+    top / 100% 9px no-repeat, linear-gradient(120deg, #fcf6ef, #e1d3c2);
+}
+.swatches [aria-pressed=true] span { outline: 2px solid var(--accent); outline-offset: 1px }
+.swatches [aria-pressed=true] { color: var(--accent) }
+.pens { grid-template-columns: repeat(3, 1fr) }
+.pens button { color: #334842; font-weight: 500 }
+.pens [aria-pressed=true] { border-color: var(--accent); background: #e6f4ee; color: #145145 }
+.pens span { display: inline-block; vertical-align: -1px; border-radius: 50%; width: 12px; height: 12px; margin-right: 7px }
+.paper-controls label { font: 13px Arial, sans-serif }
+.paper-controls label span { width: 42px; text-align: right; color: var(--accent); font-variant-numeric: tabular-nums }
+.paper-controls input { flex: 1; min-width: 0; width: 0; cursor: pointer; accent-color: var(--accent) }
+.reset-paper { justify-self: end; border: 0 }
+@media (max-width: 760px) {
+  .settings { order: 1; margin: 4px var(--gap) 16px }
+  .settings .naturalize { padding-inline: 0 }
+  .swatches { gap: 5px }
+  .swatches button { font-size: 11px }
+  .editor #text { min-height: 100px }
+}
