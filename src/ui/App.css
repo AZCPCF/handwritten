@@ -1,0 +1,80 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: #203632;
+  font: 15px Arial, sans-serif;
+  --accent: #147461;
+  --header: 76px;
+  --gap: clamp(24px, 3vw, 52px);
+}
+header, h1, .privacy, label, .bar, h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header, .bar { justify-content: space-between }
+header {
+  height: var(--header);
+  padding: 0 var(--gap);
+  border-bottom: 1px solid #dfe6e2;
+}
+h1 { margin: 0; font: bold italic 29px Georgia, serif; letter-spacing: -1px }
+svg {
+  width: 20px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h1 svg { width: 33px }
+.privacy, .bar span { color: #58716a; font-size: 13px }
+.privacy svg { width: 16px }
+main {
+  display: grid;
+  grid-template-columns: 39% 1fr;
+  min-height: calc(100dvh - var(--header));
+}
+section { padding: 30px var(--gap) 36px }
+.editor { display: flex; flex-direction: column; border-right: 1px solid #d9e2dd }
+label, h2 { font-size: 17px; margin: 0; font-weight: 600; height: 24px }
+textarea {
+  margin-top: 24px;
+  flex: 1;
+  width: 100%;
+  resize: none;
+  font: 16px/1.7 Arial, sans-serif;
+  color: #303e3b;
+  padding: 22px;
+  border: 1px solid #ccd8d2;
+  border-radius: 12px;
+}
+textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px }
+.preview {
+  background: radial-gradient(#cedbd5 .8px, transparent 1px) center / 18px 18px #edf3ef;
+}
+h2::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #18866b;
+  box-shadow: 0 0 0 4px #d4e9e0;
+}
+canvas {
+  display: block;
+  width: min(100%, max(300px, calc((100dvh - var(--header) - 114px) * 794 / 1123)), 794px);
+  margin: 24px auto 0;
+  background: white;
+  box-shadow: 0 2px 4px #19322812, 0 12px 30px #19322816;
+}
+@media (max-width: 760px) {
+  body { --gap: 18px; --header: 64px }
+  h1 { font-size: 23px }
+  .privacy { font-size: 11px; max-width: 120px }
+  main { display: block }
+  section { padding-block: 22px }
+  .editor { height: 38dvh; min-height: 240px; border: none }
+  textarea { padding: 14px; margin-top: 14px }
+  canvas { width: min(100%, 520px) }
+}
