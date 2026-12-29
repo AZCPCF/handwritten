@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { renderPage } from '../engine/render'
+import { loadGlyphs } from './sampleGlyphs'
+import { renderPage, type GlyphMap } from '../engine/render'
 import type { PageConfig } from '../engine/types'
 import './App.css'
 
@@ -21,12 +22,31 @@ Sam`
 
 export function App() {
   const [text, setText] = useState(sample)
+  const [glyphs, setGlyphs] = useState<GlyphMap>()
+  const [failed, setFailed] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    let disposed = false
+    let loaded: GlyphMap | undefined
+    const release = () => loaded?.forEach(glyph => glyph.image.close())
+    loadGlyphs(page).then(result => {
+      loaded = result
+      if (disposed) release()
+      else setGlyphs(result)
+    }).catch(() => {
+      if (!disposed) setFailed(true)
+    })
+    return () => {
+      disposed = true
+      release()
+    }
+  }, [])
+
+  useEffect(() => {
     const context = canvas.current?.getContext('2d')
-    if (context) renderPage(context, text, page)
-  }, [text])
+    if (context && glyphs) renderPage(context, text, page, glyphs)
+  }, [text, glyphs])
 
   return (
     <>
@@ -62,6 +82,7 @@ export function App() {
             <h2>Live preview</h2>
             <span>A4 · Plain paper</span>
           </div>
+          {failed && <p role="alert">Could not load glyphs. Check browser storage and reload.</p>}
           <canvas ref={canvas} width={page.width} height={page.height}
             aria-label="First page preview" />
         </section>
